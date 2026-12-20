@@ -134,6 +134,14 @@ footer{margin-top:60px;padding:28px 22px;background:#263d2e;color:#dce4d9;text-a
 @media (max-width:600px){.yz-btn{padding:8px 12px;font-size:13px}.yz-sheet{padding:22px 16px 18px}.yz-tbtns{margin-left:0}}
 @media print{.yz-tools,.yz-filters,.yz-heart{display:none!important}}
 </style>
+<style id="yz-photo-fix">
+.card .visual{height:auto!important;aspect-ratio:4/3}
+.card .visual img:not(.yflag){height:100%!important;object-position:50% 45%}
+#detailPhoto{height:auto!important;min-height:220px;display:flex!important;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;background:#efe8dc}
+#detailPhoto::before{content:"";position:absolute;inset:-30px;background:var(--yzbg) center/cover no-repeat;filter:blur(22px) brightness(.85) saturate(1.1);z-index:0}
+#detailPhoto img:not(.yflag){position:relative!important;inset:auto!important;z-index:1;width:auto!important;max-width:100%;height:auto!important;max-height:min(68vh,540px);object-fit:contain!important;border-radius:0!important;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#detailPhoto:after{display:none}
+</style>
 </head>
 <body>
 <header><div class="top"><a class="brand" href="#" aria-label="Yumzi" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><svg viewBox="0 -4 72 74" width="34" height="34" aria-hidden="true" style="flex:none"><path d="M4 34 h64 a32 30 0 0 1 -64 0 z" fill="#d4634f"/><rect x="22" y="63" width="28" height="5" rx="2" fill="#d4634f"/><path d="M24 26 q-7 -9 0 -17 q7 -8 0 -16 M36 26 q-7 -9 0 -17 q7 -8 0 -16 M48 26 q-7 -9 0 -17 q7 -8 0 -16" transform="translate(0,6)" fill="none" stroke="#e8c98e" stroke-width="3" stroke-linecap="round"/></svg><span style="color:#fff">yumzi</span></a>
@@ -339,9 +347,8 @@ function yzInfo(r){const key=r;if(yzCache.has(key))return yzCache.get(key);
   if(has(/marine|bir gece|soğutun|buzdolabında|dondur|donmaya|jöle|chill/))est+=60;
   if(has(/salata|salad|meze|dip|ezme|sos(u)?$|sauce/)&&!has(/fırın|haşla|pişir|kavur|kızart/))est=Math.min(est,15);
  }
- let parsed=0;const rx=/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(saat|sa\.|dakika|dk|gün|günde|gece)/g;let m;
- while((m=rx.exec(st))){const v=parseFloat((m[2]||m[1]).replace(",","."));const u=m[3];parsed+=u.startsWith("saat")||u==="sa."?v*60:u.startsWith("gün")?v*1440:u==="gece"?480:v}
- if(/bir gece|bütün gece|gece boyunca/.test(st))parsed+=480;
+ let parsed=0;const st2=st.replace(/(veya|ya da)\s+(bir |bütün )?gece( boyunca)?/g," ");const rx=/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(saat|sa\.|dakika|dk|gün|günde|gece)/g;let m;
+ while((m=rx.exec(st2))){const v=parseFloat((m[2]||m[1]).replace(",","."));const u=m[3];if(u==="gece"||u.startsWith("gün"))continue;parsed+=u.startsWith("saat")||u==="sa."?v*60:u.startsWith("gün")?v*1440:u==="gece"?480:v}
  const mins=Math.round(Math.max(est,parsed?parsed+10:0));
  /* kalori */
  let kcal=null;const km=String(r.desc||"").match(/(\d+)\s*[–-]\s*(\d+)\s*kcal/)||String(r.desc||"").match(/(\d+)\s*kcal/);
@@ -452,6 +459,7 @@ function attachPhoto(el,r,detail=false){
  if(yumziPhotos[yk]){
   const img=document.createElement("img");img.src=yumziPhotos[yk];img.alt=r.name;img.loading="lazy";
   img.style.cssText=`display:block;width:100%;height:${detail?"320px":"190px"};object-fit:cover;border-radius:14px;`;
+  if(detail){el.style.setProperty("--yzbg",`url("${yumziPhotos[yk]}")`);img.loading="eager";}
   const sp=el.querySelector("span");if(sp)sp.style.display="none";
   el.appendChild(img);return;
  }
